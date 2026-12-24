@@ -1,0 +1,20 @@
+# The contract's rules as Lean models. Core Lean only: no dependency, so the build takes seconds.
+# `lake build` checks the proofs and builds `serve`.
+name = "contract-models"
+version = "0.1.0"
+# A warning stops the build, `sorry` among them.
+moreLeanArgs = ["-DwarningAsError=true"]
+defaultTargets = ["BoundNames", "serve"]
+
+[[lean_lib]]
+name = "BoundNames"
+
+[[lean_lib]]
+name = "Theorems"
+
+[[lean_lib]]
+name = "Proptastic"
+
+[[lean_exe]]
+name = "serve"
+root = "Serve"

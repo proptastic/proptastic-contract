@@ -1,0 +1,54 @@
+# The contract's models: their proofs, the answers kept for them, and, on a pull request, where a
+# changed model answers differently from main's. `serve`, the models as a program, is kept as the
+# run's artifact with its SHA-256. Lean is the one model/lean-toolchain names, pinned by checksum
+# (scripts/lean.sh). Actions are pinned to a commit: a tag can be moved.
+name: Models
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  merge_group:
+    types: [checks_requested]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  models:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/lean/*.tar.zst
+          key: lean-${{ runner.os }}-${{ hashFiles('model/lean-toolchain', 'scripts/lean.sh') }}
+      - run: sh scripts/lean.sh "$RUNNER_TEMP/lean" >> "$GITHUB_PATH"
+      - uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457 # v2.90.19
+        with:
+          tool: just@1.59.0
+      - run: just check
+      # A changed answer is a changed contract, so it's shown and doesn't fail here: the pull
+      # request's review decides it, and the kept answers above fail if one of theirs moved.
+      - name: Where the models answer differently from the base
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          sh scripts/compare-models.sh "$BASE" > compare.txt || [ $? -eq 1 ]
+          { echo '```text'; cat compare.txt; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: |
+          cp model/.lake/build/bin/serve serve-linux-x86_64
+          sha256sum serve-linux-x86_64 | tee serve-linux-x86_64.sha256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: serve-linux-x86_64
+          path: serve-linux-x86_64*
+          if-no-files-found: error
