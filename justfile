@@ -13,7 +13,7 @@ setup:
 # Checks the proofs and builds `serve`, the models as a program
 [group('build')]
 build:
-    cd model && lake build
+    cd model && lake build Rules report serve
 
 # Lists what's proved, in words. For a program: just report --json
 [group('build')]

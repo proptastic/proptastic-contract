@@ -25,7 +25,8 @@ if [ "$pin" = --system ]; then
   exit 0
 fi
 line=$(grep -E "^[0-9a-f]{64}  serve-[0-9][0-9A-Za-z.-]*-$system\.tar\.gz$" "$pin") || {
-  echo "fetch-serve: $pin names no serve for $system" >&2
+  echo "fetch-serve: $pin names no serve for $system. It has to be the SHA256SUMS of a release:" >&2
+  echo "fetch-serve: https://github.com/proptastic/proptastic-contract/releases" >&2
   exit 1
 }
 if [ "$(printf '%s\n' "$line" | wc -l | tr -d ' ')" != 1 ]; then

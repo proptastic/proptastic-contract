@@ -1,10 +1,12 @@
-# The contract's rules as Lean models. `lake build` checks the proofs and builds `serve` and
-# `report`; `lake test` checks what `decision` refuses.
+# The contract's rules as Lean models. `lake build` checks the proofs, `lake build report serve` the
+# programs, and `lake test` what `decision` refuses. `just build` does the first two.
 name = "contract-models"
 version = "0.1.0"
 # A warning stops the build, `sorry` among them.
 moreLeanArgs = ["-DwarningAsError=true"]
-defaultTargets = ["Rules", "report", "serve"]
+# The proofs and no program: `lake check` loads every default target together, and two programs have
+# a `main` each, which can't be loaded at once.
+defaultTargets = ["Rules"]
 testDriver = "Tests"
 
 # Read while the rules build, so a change to it builds them again.

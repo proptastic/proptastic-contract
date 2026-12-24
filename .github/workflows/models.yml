@@ -47,15 +47,14 @@ jobs:
           sh scripts/compare-models.sh "$BASE" > compare.txt || [ $? -eq 1 ]
           { echo '```text'; cat compare.txt; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
 
-  # NOT YET PROVEN TO WORK. `lake check` builds the project in a sandbox and puts it through
-  # checkers written apart from Lean's own, which asks more than scripts/check-proofs.sh does. It
-  # needs Linux and bubblewrap, and has never been run on this project, so it can't fail the build.
-  # Once it has passed here, take out continue-on-error and this note.
+  # The proofs again, from nothing: `lake check` builds them in a sandbox, writes them out, and puts
+  # all of it, Lean's own library included, through the kernel in a process that ran none of our
+  # code. scripts/check-proofs.sh trusts the files the build left; this doesn't. It needs Linux and
+  # bubblewrap.
   sandboxed-check:
-    name: lake check (not yet proven to work)
+    name: lake check
     runs-on: ubuntu-latest
-    continue-on-error: true
-    timeout-minutes: 15
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
