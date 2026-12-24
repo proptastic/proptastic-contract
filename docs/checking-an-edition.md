@@ -74,8 +74,9 @@ ForAll(OneOf(Integers(), Elements(edges)))
         n => [WholeNumbers.Shown(n), WholeNumbers.Source(n)]);
 ```
 
-The Java, Rust and Swift tests have run in this form, against each edition's 1.3.0: `int` and `long` in Java, and
-every type the model has in Rust and Swift. None disagreed with the model in 100,000 tries of each.
+The Java, Rust and Swift tests have run in this form, against each edition's 1.3.0: `int` and
+`long` in Java, and every type the model has in Rust and Swift. None disagreed with the model in
+100,000 tries of each.
 
 An 8- or 16-bit number can only be decimal, so the tests for those types also say
 `.unreachable("bound", "8 and 16 bits stay decimal")`, and the same for `"hex"`.
