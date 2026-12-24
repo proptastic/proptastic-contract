@@ -10,7 +10,7 @@
 # while some are still running, since the queue takes the pull request only once they pass. No
 # local branch or checkout is touched.
 #
-# Without a merge queue on main, as proptastic is today, it squash-merges straight away once
+# Without a merge queue on main it squash-merges straight away once
 # every check has passed, and deletes the branch. --admin merges past the checks where the rules
 # let an admin.
 #
@@ -23,9 +23,6 @@
 # it lands. It waits only on the checks the rules require, as the queue does: a check that isn't
 # required doesn't stop it. --admin skips that wait; the pull request still goes through the
 # queue, as the rules let no one merge past it. The message is checked either way.
-#
-# This is mutastic's merge-pr (mutastic/mutastic, .githooks/merge-pr), which covers both cases;
-# keep the two the same.
 
 set -eu
 usage() {
