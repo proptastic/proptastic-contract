@@ -13,6 +13,10 @@ case "$(uname -s)-$(uname -m)" in
     platform=linux
     sha256=2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb
     ;;
+  Linux-aarch64)
+    platform=linux_aarch64
+    sha256=35471998152191ef809418ce5bf61f8fc5f209e5e3be05b48bdc4949fdb3e726
+    ;;
   Darwin-arm64)
     platform=darwin_aarch64
     sha256=49acada8749ad1343eff1224a3d2510ac61ed53363d37b5e738e8c587e7deabd
@@ -36,12 +40,7 @@ if [ ! -f "$archive" ]; then
     "https://github.com/leanprover/lean4/releases/download/v$version/lean-$version-$platform.tar.zst"
   mv "$archive.part" "$archive"
 fi
-if command -v sha256sum > /dev/null; then
-  sum=$(sha256sum "$archive" | cut -d ' ' -f 1)
-else
-  sum=$(shasum -a 256 "$archive" | cut -d ' ' -f 1)
-fi
-if [ "$sum" != "$sha256" ]; then
+if [ "$(sh scripts/sha256.sh "$archive")" != "$sha256" ]; then
   echo "lean.sh: $archive isn't Lean $version: its sha256 isn't $sha256" >&2
   rm -f "$archive"
   exit 1

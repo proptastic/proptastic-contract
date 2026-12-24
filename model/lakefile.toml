@@ -1,20 +1,54 @@
-# The contract's rules as Lean models. Core Lean only: no dependency, so the build takes seconds.
-# `lake build` checks the proofs and builds `serve`.
+# The contract's rules as Lean models. `lake build` checks the proofs and builds `serve` and
+# `report`; `lake test` checks what `decision` refuses.
 name = "contract-models"
 version = "0.1.0"
 # A warning stops the build, `sorry` among them.
 moreLeanArgs = ["-DwarningAsError=true"]
-defaultTargets = ["BoundNames", "serve"]
+defaultTargets = ["Rules", "report", "serve"]
+testDriver = "Tests"
+
+# Read while the rules build, so a change to it builds them again.
+[[input_file]]
+name = "decisions"
+path = "decisions.json"
+text = true
+
+[[input_file]]
+name = "testDecisions"
+path = "Tests.decisions.json"
+text = true
+
+[[lean_lib]]
+name = "Contract"
 
 [[lean_lib]]
 name = "BoundNames"
 
 [[lean_lib]]
-name = "Theorems"
+name = "Draws"
+
+[[lean_lib]]
+name = "Rules"
+needs = ["decisions"]
+
+[[lean_lib]]
+name = "Tests"
+needs = ["testDecisions"]
 
 [[lean_lib]]
 name = "Proptastic"
 
 [[lean_exe]]
+name = "report"
+root = "Report"
+
+[[lean_exe]]
 name = "serve"
 root = "Serve"
+
+# Looks for an input that breaks a rule whose proof fails. The one dependency, used while building
+# and not linked into `serve`; lake-manifest.json pins its commit.
+[[require]]
+name = "plausible"
+git = "https://github.com/leanprover-community/plausible"
+rev = "v4.36.0"

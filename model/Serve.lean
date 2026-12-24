@@ -1,6 +1,8 @@
+module
 import BoundNames
 import Proptastic
-import Theorems
+import Rules
+import Contract
 
 /-!
 # The models, as a program
@@ -78,7 +80,7 @@ def edges (t : IntType) : List Int :=
   let five := (List.range 41).flatMap fun d : Nat => [99980 + (d : Int), -(99980 + (d : Int))]
   ((near ++ powers ++ five).filter t.holds).mergeSort.eraseDups
 
-def main (args : List String) : IO UInt32 := do
+public def main (args : List String) : IO UInt32 := do
   match args with
   | ["decision-188", e, t] =>
     match edition? e, (edition? e).bind (type? · t) with
@@ -87,7 +89,7 @@ def main (args : List String) : IO UInt32 := do
         [⟨"decimal", "five digits or fewer, or near no bound or power of two"⟩,
          ⟨"bound", "within 99 of the type's max, or a signed type's min"⟩,
          ⟨"hex", "within one of 2^k, k ≥ 17"⟩]
-        (theorems_of% "DEC188") (answer e t)
+        (rules_of% 188) (answer e t)
       return 0
     | _, _ =>
       IO.eprintln s!"serve: no type {t} in {e}"

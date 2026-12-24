@@ -13,7 +13,27 @@ your edition's test ── a random number ──▶ serve decision-188 java int
 - The test is one of proptastic's own properties, `.follows(command(…))`, so it draws, compares and
   shrinks with nothing new to learn.
 - `serve` stays running for the whole test, so a try costs microseconds, not a new process.
-- No edition needs Lean. It fetches a built `serve`, checks its SHA-256, and runs it.
+- No edition needs Lean. Each release carries `serve` already built for Linux and macOS, and the
+  edition fetches that.
+
+## Get `serve`
+
+1. Copy [fetch-serve.sh](../scripts/fetch-serve.sh) into the edition, and beside it the `SHA256SUMS`
+   file of the release it follows. That file is the pin: it names the version and the checksums.
+2. Run it before the tests. It prints the program's path:
+
+   ```sh
+   export CONTRACT_SERVE="$(sh contract/fetch-serve.sh contract/SHA256SUMS)"
+   ```
+
+- The download is about 28 MB, once. After that it comes from `~/.cache/proptastic-contract`, which
+  CI can keep between runs.
+- An archive whose SHA-256 isn't the pinned one is refused, and nothing of it is kept.
+- **To follow a newer release,** replace `SHA256SUMS` with that release's, in a pull request of its
+  own.
+- There's no build for Windows or for Intel Macs, so the test skips there.
+
+No release is out yet. Until one is, `just package` builds this system's archive.
 
 ## The test
 
@@ -31,9 +51,9 @@ forAll(oneOf(integers(), elements(edges)).named("n"))
 **Rust**
 
 ```rust
-for_all(one_of((any::<i32>(), elements(edges))))
-    .follows(command([SERVE, "decision-188", "rust", "i32"]), |n: i32| {
-        [n.shown(), n.source_form().unwrap()]
+for_all(one_of((integers::<i32>(), elements(edges))))
+    .follows(command([serve, "decision-188", "rust", "i32"]), |n: i32| {
+        [n.shown().flat(), n.source_form().unwrap().flat()]
     });
 ```
 
@@ -46,21 +66,23 @@ await forAll(oneOf(integers(Int32.self), elements(edges)))
   }
 ```
 
-The Java test has run in this form, against proptastic 1.3.0. Rust's and Swift's are sketches, taken from the spike this
-came from, and haven't been compiled in this form.
+Java's and Rust's have run in this form, against proptastic 1.3.0 and proptastic-rs's main at
+`3635265`. Swift's is a sketch and hasn't been compiled.
+
+Rust's 8- and 16-bit types can only be decimal, so their tests also say
+`.unreachable("bound", "8 and 16 bits stay decimal")`, and the same for `"hex"`.
 
 ## In an edition's CI
 
 | When | What |
 |---|---|
 | Every pull request | The kept answers in `model/corpus/decision-188.jsonl`, then 10,000 tries for each type |
-| Nightly, and on moving to a new contract commit | 100,000 tries for each type |
+| Nightly, and on moving to a new release | 100,000 tries for each type |
 
-- **The pin** holds the contract's commit and `serve`'s SHA-256 for each system, beside the
-  contract pin the edition already has.
 - **A disagreement fails the build.** Either the edition is wrong, or the rule is: fix one, and say
   which in the pull request.
 - **Prove the test can fail.** Keep one planted mistake, a number named from 100 away, that the test
   must catch.
-- **Why 10,000.** That mistake touches a single number. In Java, 10,000 tries caught it from 5 seeds
-  of 5, and 1,000 tries from 1 of 5. A run of 100,000 takes under 3 seconds.
+- **Why 10,000.** That mistake touches a single number. In Java and in Rust, 10,000 tries caught it
+  from 5 seeds of 5; in Java, 1,000 tries caught it from 1 of 5. A run of 100,000 for one type takes
+  about 3 seconds in Java.

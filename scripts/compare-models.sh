@@ -1,6 +1,6 @@
 #!/bin/sh
 # Says where this tree's models answer differently from another commit's, at every edge of each
-# rule. The theorems can't: they hold for a model with its threshold moved by one as well. A
+# rule. The proofs can't: a rule can hold of two models that spell an answer differently. A
 # difference is a change to the contract, so its pull request says so and the editions follow it.
 #
 #   scripts/compare-models.sh <commit>    # exits 1 if they differ, having shown where

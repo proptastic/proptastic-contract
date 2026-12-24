@@ -1,0 +1,118 @@
+# A release: `serve`, the contract's models as a program, for each system the editions test on. The
+# editions pin its checksums and never need Lean.
+#
+# A tag vX.Y.Z publishes the version model/lakefile.toml names. A pull request that touches what a
+# release is made of rehearses it: every step runs but the last two, which sign the archives and
+# publish them. Actions are pinned to a commit: a tag can be moved.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - scripts/**
+      - model/**
+      - LICENSE
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # The proofs, the refusals, the kernel's second look, the decisions' numbers and the kept answers.
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: github.event_name == 'push'
+        run: sh scripts/version.sh "$GITHUB_REF_NAME"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/lean/*.tar.zst
+          key: lean-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('model/lean-toolchain', 'scripts/lean.sh') }}
+      - run: sh scripts/lean.sh "$RUNNER_TEMP/lean" >> "$GITHUB_PATH"
+      - uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457 # v2.90.19
+        with:
+          tool: just@1.59.0
+      - run: just check
+
+  build:
+    needs: check
+    strategy:
+      matrix:
+        runner: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: sh scripts/lean.sh "$RUNNER_TEMP/lean" >> "$GITHUB_PATH"
+      - run: sh scripts/package.sh dist
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: serve-${{ matrix.runner }}
+          path: dist/*.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+
+  # The release as it will be: the archives, SHA256SUMS and the notes. The script the editions use
+  # then fetches from it as they will.
+  gather:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: sh scripts/lean.sh "$RUNNER_TEMP/lean" >> "$GITHUB_PATH"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: serve-*
+          path: release
+          merge-multiple: true
+      - run: sh scripts/release-files.sh release
+      - run: sh scripts/test-fetch-serve.sh release
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: release/
+          if-no-files-found: error
+          compression-level: 0
+
+  # No checkout: everything this job reads is in the `release` artifact, and a rehearsal reads it
+  # all too. So a file missing here is found in a pull request, not on the day.
+  publish:
+    needs: gather
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+      - name: What will be published
+        working-directory: release
+        run: |
+          sha256sum --check --strict SHA256SUMS
+          test "$(wc -l < SHA256SUMS)" -eq 3
+          test -s notes.md
+          { ls -l; echo; cat SHA256SUMS; echo; cat notes.md; } | tee -a "$GITHUB_STEP_SUMMARY"
+      - if: github.event_name == 'push'
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-checksums: release/SHA256SUMS
+      - if: github.event_name == 'push'
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "$GITHUB_REF_NAME" --notes-file notes.md SHA256SUMS serve-*.tar.gz

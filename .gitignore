@@ -1,2 +1,4 @@
+.cache/
+dist/
 model/.lake/
 .DS_Store

@@ -1,5 +1,4 @@
-# The repository's verbs, one word each, the same as proptastic's where both have them: `just`
-# lists them.
+# The repository's verbs, one word each: `just` lists them.
 
 set minimum-version := "1.59.0"
 set default-list
@@ -16,12 +15,25 @@ setup:
 build:
     cd model && lake build
 
-# Checks the proofs, then that every kept answer is still given
+# Lists what's proved, in words. For a program: just report --json
+[group('build')]
+report *options:
+    @cd model && lake exe report "$@"
+
+# Checks the proofs, the kept answers, and the decisions' numbers against the contract
 [group('check')]
 check: build
+    cd model && lake test
+    sh scripts/check-proofs.sh
+    sh scripts/check-decisions.sh
     sh scripts/check-corpus.sh
 
 # Says where the models answer differently from another commit's: just compare origin/main
 [group('check')]
 compare commit:
     sh scripts/compare-models.sh "$1"
+
+# Builds this system's release archive into dist/
+[group('release')]
+package:
+    sh scripts/package.sh dist

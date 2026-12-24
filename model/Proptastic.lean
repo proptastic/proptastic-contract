@@ -1,11 +1,15 @@
-import Lean.Data.Json
+module
+public import Lean.Data.Json.Parser
+public import Lean.Data.Json.Printer
+public import Lean.Data.Json.FromToJson.Basic
+public section
 
 /-!
 # Proptastic's model protocol
 
 A model is a program proptastic runs beside the code, talking in lines of JSON. `serve` speaks
-it: its first line names the model, the outcomes it tells apart and the theorems `lake build`
-checked; then, for each line in, one try's values, it writes the outcome and answer `answer`
+it: its first line names the model, the outcomes it tells apart and the rules `lake build`
+proved; then, for each line in, one try's values, it writes the outcome and answer `answer`
 gives, or the error it gives, which fails the property saying what the model said.
 -/
 
@@ -23,7 +27,7 @@ structure Answer where
   outcome : String
   answer : Json
 
-/-- The first line: the model's name, its outcomes and what it proved. -/
+/-- The first line: the model's name, its outcomes and the rules proved of it. -/
 def hello (model : String) (outcomes : List Outcome) (proved : List String) : Json :=
   Json.mkObj
     [("model", model),

@@ -17,23 +17,35 @@ So a rule here is also a small program, a **model**, written in [Lean](https://l
 |---|---|---|
 | 188 | A number at or near its type's bound reads as the bound's name: `u64::MAX`, not `18446744073709551615` | [BoundNames.lean](model/BoundNames.lean) |
 
-What's proved of decision 188, in the names the build shows:
+What's proved of decision 188, for every number of every type:
 
-- `DEC188_every_name_reads_back_to_its_number`
-- `DEC188_a_number_named_from_a_bound_is_at_most_99_from_it`
-- `DEC188_a_number_stays_decimal_exactly_when_no_other_rule_takes_it`
-- `DEC188_every_number_of_16_bits_or_fewer_stays_decimal`
-- `DEC188_the_largest_number_of_32_bits_or_more_is_always_named`
+- every name reads back to its number
+- a number named from a bound is at most 99 from it
+- a number stays decimal exactly when no other rule takes it
+- every number of 16 bits or fewer stays decimal
+- the largest number of 32 bits or more is always named
+- a number counts as near a power of two only within one of it
 
-A name starts with its decision's number, then says what holds. The number never changes.
+`just report` prints this list from the proofs themselves, with why each one matters.
 
 **What the proofs don't say:**
 
 - They're about which form a number takes. That `Integer.MAX_VALUE - 2` compiles to that number is
   for each language's own tests.
-- They don't pin every threshold. A model that is off by one can still satisfy them, which is why
-  the answers in [model/corpus](model/corpus) are kept, and why a changed model is compared with
-  the one before it.
+- They don't cover the text. How a form is spelled in each language is held by the answers in
+  [model/corpus](model/corpus), written by hand from the decision's words.
+
+## When a rule breaks
+
+Change a model so that one of its rules is no longer true, and the build stops with an input that
+breaks it. Here the hex form was made to start at 2^18, when the decision says 2^17:
+
+```text
+NOT PROVED  decision 188, a number at or near its type's bound reads as the bound's name
+  rule: a number counts as near a power of two only within one of it
+  The rule is FALSE for the model as written. For example, it breaks for:
+    m := 131072
+```
 
 ## Try it
 
@@ -61,14 +73,26 @@ program's first line, left out above, names the model and what's proved of it.
 
 ## Change a rule
 
-1. Change the rule's words, its model and its kept answers in one pull request.
+1. Change the decision's words, its model, its rules and its kept answers in one pull request.
 2. Run `just check`, then `just compare origin/main` to see every edge that now answers
    differently. The pull request shows the same list.
-3. Each edition moves to the new commit in a pull request of its own.
+3. Release it, and each edition moves to the release in a pull request of its own.
+
+## Release it
+
+1. Set `version` in [model/lakefile.toml](model/lakefile.toml), and merge that.
+2. Push the tag `v` and that version.
+
+[The release workflow](.github/workflows/release.yml) checks everything again, builds `serve` for
+Linux (x86-64 and arm64) and macOS (arm64), and publishes them with their checksums and a signed
+record of where they were built. A pull request that touches any of it rehearses every step but the
+signing and the publishing.
 
 ## Where the rest of the contract is
 
 The contract's words are still in proptastic's repository, as
 [contract/v1.json](https://github.com/proptastic/proptastic/blob/main/contract/v1.json).
+[contract-pin.json](contract-pin.json) names the commit these models follow, and `just check` makes
+sure every decision modelled here is one of its.
 
 Licensed under the [Apache License 2.0](LICENSE).
