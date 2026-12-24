@@ -29,3 +29,27 @@
 {"edition":"swift","type":"UInt64","value":"4294967295","shown":"0xFFFF_FFFF","pin":"0xFFFF_FFFF as UInt64"}
 {"edition":"java","type":"long","value":"4294967000","shown":"4294967000","pin":"4294967000L"}
 {"edition":"rust","type":"u32","value":"1000000","shown":"1000000","pin":"1000000_u32"}
+{"edition":"csharp","type":"int","value":"50","shown":"50","pin":"50"}
+{"edition":"csharp","type":"long","value":"50","shown":"50","pin":"50L"}
+{"edition":"csharp","type":"uint","value":"50","shown":"50","pin":"50U"}
+{"edition":"csharp","type":"ulong","value":"50","shown":"50","pin":"50UL"}
+{"edition":"csharp","type":"byte","value":"255","shown":"255","pin":"(byte)255"}
+{"edition":"csharp","type":"sbyte","value":"-128","shown":"-128","pin":"(sbyte)-128"}
+{"edition":"csharp","type":"short","value":"-32768","shown":"-32768","pin":"(short)-32768"}
+{"edition":"csharp","type":"ushort","value":"65535","shown":"65535","pin":"(ushort)65535"}
+{"edition":"csharp","type":"nint","value":"-5","shown":"-5","pin":"(nint)(-5)"}
+{"edition":"csharp","type":"nuint","value":"7","shown":"7","pin":"(nuint)7"}
+{"edition":"csharp","type":"int","value":"2147483647","shown":"int.MaxValue","pin":"int.MaxValue"}
+{"edition":"csharp","type":"int","value":"-2147483647","shown":"int.MinValue + 1","pin":"int.MinValue + 1"}
+{"edition":"csharp","type":"int","value":"2147483547","shown":"2147483547","pin":"2147483547"}
+{"edition":"csharp","type":"long","value":"-9223372036854775806","shown":"long.MinValue + 2","pin":"long.MinValue + 2"}
+{"edition":"csharp","type":"ulong","value":"18446744073709551615","shown":"ulong.MaxValue","pin":"ulong.MaxValue"}
+{"edition":"csharp","type":"nint","value":"9223372036854775805","shown":"nint.MaxValue - 2","pin":"nint.MaxValue - 2"}
+{"edition":"csharp","type":"nuint","value":"18446744073709551516","shown":"nuint.MaxValue - 99","pin":"nuint.MaxValue - 99"}
+{"edition":"csharp","type":"uint","value":"4294967295","shown":"uint.MaxValue","pin":"uint.MaxValue"}
+{"edition":"csharp","type":"ulong","value":"4294967295","shown":"0xFFFF_FFFF","pin":"0xFFFF_FFFFUL"}
+{"edition":"csharp","type":"long","value":"-131072","shown":"-0x2_0000","pin":"-0x2_0000L"}
+{"edition":"csharp","type":"int","value":"131073","shown":"0x2_0001","pin":"0x2_0001"}
+{"edition":"csharp","type":"nint","value":"-131072","shown":"-0x2_0000","pin":"(nint)(-0x2_0000)"}
+{"edition":"csharp","type":"nuint","value":"4294967296","shown":"0x1_0000_0000","pin":"(nuint)0x1_0000_0000"}
+{"edition":"csharp","type":"uint","value":"2147483648","shown":"0x8000_0000","pin":"0x8000_0000U"}

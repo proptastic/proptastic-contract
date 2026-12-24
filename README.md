@@ -1,8 +1,9 @@
 # proptastic's contract
 
-proptastic comes in Java, Rust and Swift, each written by hand. When a property fails, all three
-should say the same thing, so a team that reads one can read another. Words alone don't keep them
-together: two people can read one rule two ways, and a list of examples only covers the examples.
+proptastic comes in Java, Rust and Swift, each written by hand, with C# on the way. When a
+property fails, every edition should say the same thing, so a team that reads one can read
+another. Words alone don't keep them together: two people can read one rule two ways, and a list
+of examples only covers the examples.
 
 So a rule here is also a small program, a **model**, written in [Lean](https://lean-lang.org):
 

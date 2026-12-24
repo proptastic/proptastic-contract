@@ -22,11 +22,12 @@ Core Lean only.
 
 namespace BoundNames
 
-/-- The three editions, each with its own spelling. -/
+/-- The editions, each with its own spelling. C# is proposed, its spellings provisional. -/
 inductive Edition where
   | java
   | rust
   | swift
+  | csharp
   deriving Repr, DecidableEq
 
 /-- A fixed-width integer type as an edition names it. -/
@@ -45,8 +46,9 @@ structure IntType where
 /-- Whether `n` is a value of `t`. -/
 @[expose] def IntType.holds (t : IntType) (n : Int) : Bool := t.min ≤ n && n ≤ t.max
 
-/-- The types each edition writes. `isize`, `usize`, Swift's `Int` and `UInt` are 64 bits here,
-as on every platform CI runs. -/
+/-- The types each edition writes. `isize`, `usize`, Swift's `Int` and `UInt`, and C#'s `nint`
+and `nuint` are 64 bits here, as on every platform CI runs. C# has no 128-bit literal, so its
+`Int128` and `UInt128` are left out until their pin is decided. -/
 @[expose] def types : Edition → List IntType
   | .java =>
     [⟨"byte", 8, true⟩, ⟨"short", 16, true⟩, ⟨"int", 32, true⟩, ⟨"long", 64, true⟩]
@@ -60,6 +62,11 @@ as on every platform CI runs. -/
      ⟨"Int128", 128, true⟩, ⟨"Int", 64, true⟩,
      ⟨"UInt8", 8, false⟩, ⟨"UInt16", 16, false⟩, ⟨"UInt32", 32, false⟩, ⟨"UInt64", 64, false⟩,
      ⟨"UInt128", 128, false⟩, ⟨"UInt", 64, false⟩]
+  | .csharp =>
+    [⟨"sbyte", 8, true⟩, ⟨"short", 16, true⟩, ⟨"int", 32, true⟩, ⟨"long", 64, true⟩,
+     ⟨"nint", 64, true⟩,
+     ⟨"byte", 8, false⟩, ⟨"ushort", 16, false⟩, ⟨"uint", 32, false⟩, ⟨"ulong", 64, false⟩,
+     ⟨"nuint", 64, false⟩]
 
 /-- Which form a value takes. A bound form carries which bound and the distance from it. -/
 inductive Form where
@@ -105,11 +112,13 @@ inductive Form where
   | .java, t => javaClass t ++ ".MAX_VALUE"
   | .rust, t => t.name ++ "::MAX"
   | .swift, t => t.name ++ ".max"
+  | .csharp, t => t.name ++ ".MaxValue"
 
 @[expose] def minName : Edition → IntType → String
   | .java, t => javaClass t ++ ".MIN_VALUE"
   | .rust, t => t.name ++ "::MIN"
   | .swift, t => t.name ++ ".min"
+  | .csharp, t => t.name ++ ".MinValue"
 
 /-- Capital hex digits of `m`. -/
 @[expose] def hexDigits (m : Nat) : String :=
@@ -135,6 +144,20 @@ inductive Form where
   | .atMin d => minName e t ++ " + " ++ toString d
   | .hex n => (if n < 0 then "-" else "") ++ "0x" ++ grouped (hexDigits n.natAbs)
 
+/-- C#'s literal for `t`: `int` bare, a suffix where C# has one, `50L`, `50U`, `50UL`, else a
+cast, `(byte)127`. A cast to `nint` or `nuint` needs a negative literal in brackets, `(nint)(-5)`:
+they aren't keywords C#'s grammar reads a cast by, so `(nint)-5` reads as a subtraction. -/
+@[expose] def csharpTyped (t : IntType) (literal : String) : String :=
+  match t.name with
+  | "int" => literal
+  | "long" => literal ++ "L"
+  | "uint" => literal ++ "U"
+  | "ulong" => literal ++ "UL"
+  | "nint" | "nuint" =>
+    if literal.startsWith "-" then "(" ++ t.name ++ ")(" ++ literal ++ ")"
+    else "(" ++ t.name ++ ")" ++ literal
+  | other => "(" ++ other ++ ")" ++ literal
+
 /-- A literal with the type's own suffix or cast. -/
 @[expose] def typed (e : Edition) (t : IntType) (literal : String) : String :=
   match e with
@@ -146,6 +169,7 @@ inductive Form where
     | _ => literal
   | .rust => literal ++ "_" ++ t.name
   | .swift => if t.name == "Int" then literal else literal ++ " as " ++ t.name
+  | .csharp => csharpTyped t literal
 
 /-- The form as the pin line writes it: a bound's name alone, the rest typed. -/
 @[expose] def Form.pin (e : Edition) (t : IntType) : Form → String

@@ -9,7 +9,7 @@ import Contract
 
 * `serve decision-188 <edition> <type>` answers proptastic's model protocol, so a property in any
   edition follows it: a try's value `[n]` in, `{"outcome", "answer": [shown, pin]}` out. An edition
-  is `java`, `rust` or `swift`, and a type is as that language names it.
+  is `java`, `rust`, `swift` or `csharp`, and a type is as that language names it.
 * `serve corpus decision-188 < corpus/decision-188.jsonl` checks the model still gives each answer
   kept there, and exits 1 if one changed.
 * `serve edges decision-188` writes the model's answer at every edge of the rule, in the corpus's
@@ -24,12 +24,14 @@ def edition? : String → Option Edition
   | "java" => some .java
   | "rust" => some .rust
   | "swift" => some .swift
+  | "csharp" => some .csharp
   | _ => none
 
 def Edition.name : Edition → String
   | .java => "java"
   | .rust => "rust"
   | .swift => "swift"
+  | .csharp => "csharp"
 
 def type? (e : Edition) (name : String) : Option IntType :=
   (types e).find? (·.name == name)
@@ -100,7 +102,7 @@ public def main (args : List String) : IO UInt32 := do
     return if checked == 0 || changed > 0 then 1 else 0
   | ["edges", "decision-188"] =>
     let stdout ← IO.getStdout
-    for e in [Edition.java, .rust, .swift] do
+    for e in [Edition.java, .rust, .swift, .csharp] do
       for t in types e do
         for n in edges t do stdout.putStrLn (corpusLine e t n)
     return 0
