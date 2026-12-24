@@ -31,7 +31,8 @@ your edition's test ── a random number ──▶ serve decision-188 java int
 - An archive whose SHA-256 isn't the pinned one is refused, and nothing of it is kept.
 - **To follow a newer release,** replace `SHA256SUMS` with that release's, in a pull request of its
   own.
-- There's no build for Windows or for Intel Macs, so the test skips there.
+- There's no build for Windows or for Intel Macs, so the test skips there, and says so. In CI on
+  Linux it must fail instead: a test that quietly skips everywhere has checked nothing.
 
 ## The test
 
@@ -60,27 +61,27 @@ for_all(one_of((integers::<i32>(), elements(edges))))
 ```swift
 await forAll(oneOf(integers(Int32.self), elements(edges)))
   .follows(command(serve, "decision-188", "swift", "Int32")) { n in
-    [WholeNumbers.shown(n), WholeNumbers.pin(n)]
+    [WholeNumbers.shown(n), WholeNumbers.source(n)]
   }
 ```
 
-Java's and Rust's have run in this form, against proptastic 1.3.0 and proptastic-rs's main at
-`3635265`. Swift's is a sketch and hasn't been compiled.
+All three have run in this form, against each edition's 1.3.0: `int` and `long` in Java, and
+every type the model has in Rust and Swift. None disagreed with the model in 100,000 tries of each.
 
-Rust's 8- and 16-bit types can only be decimal, so their tests also say
+An 8- or 16-bit number can only be decimal, so the tests for those types also say
 `.unreachable("bound", "8 and 16 bits stay decimal")`, and the same for `"hex"`.
 
 ## In an edition's CI
 
 | When | What |
 |---|---|
-| Every pull request | The kept answers in `model/corpus/decision-188.jsonl`, then 10,000 tries for each type |
+| Every pull request | 10,000 tries for each type |
 | Nightly, and on moving to a new release | 100,000 tries for each type |
 
 - **A disagreement fails the build.** Either the edition is wrong, or the rule is: fix one, and say
   which in the pull request.
 - **Prove the test can fail.** Keep one planted mistake, a number named from 100 away, that the test
   must catch.
-- **Why 10,000.** That mistake touches a single number. In Java and in Rust, 10,000 tries caught it
+- **Why 10,000.** That mistake touches a single number. In each language, 10,000 tries caught it
   from 5 seeds of 5; in Java, 1,000 tries caught it from 1 of 5. A run of 100,000 for one type takes
   about 3 seconds in Java.
