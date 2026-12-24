@@ -33,8 +33,6 @@ your edition's test ── a random number ──▶ serve decision-188 java int
   own.
 - There's no build for Windows or for Intel Macs, so the test skips there.
 
-No release is out yet. Until one is, `just package` builds this system's archive.
-
 ## The test
 
 Draw half the numbers from the rule's edges. Drawn evenly, a number almost never lands within 100 of
