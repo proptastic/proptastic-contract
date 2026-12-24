@@ -146,20 +146,26 @@ inductive Form where
 
 /-- C#'s literal for `t`: `int` bare, a suffix where C# has one, `50L`, `50U`, `50UL`, else a
 cast, `(byte)127`. A cast to `nint` or `nuint` needs a negative literal in brackets, `(nint)(-5)`:
-they aren't keywords C#'s grammar reads a cast by, so `(nint)-5` reads as a subtraction. -/
-@[expose] def csharpTyped (t : IntType) (literal : String) : String :=
+they aren't keywords C#'s grammar reads a cast by, so `(nint)-5` reads as a subtraction. And a
+constant cast to `nint` past `int`'s range, or to `nuint` past `uint`'s, warns that it may overflow
+on a 32-bit runtime (CS8778), which a build with warnings as errors refuses: those `n` are cast
+inside `unchecked(…)`, `unchecked((nuint)0x1_0000_0000)`, and the rest keep the short form. -/
+@[expose] def csharpTyped (t : IntType) (n : Int) (literal : String) : String :=
   match t.name with
   | "int" => literal
   | "long" => literal ++ "L"
   | "uint" => literal ++ "U"
   | "ulong" => literal ++ "UL"
   | "nint" | "nuint" =>
-    if literal.startsWith "-" then "(" ++ t.name ++ ")(" ++ literal ++ ")"
-    else "(" ++ t.name ++ ")" ++ literal
+    let cast :=
+      if literal.startsWith "-" then "(" ++ t.name ++ ")(" ++ literal ++ ")"
+      else "(" ++ t.name ++ ")" ++ literal
+    let narrow := if t.name == "nint" then -(2 ^ 31) ≤ n ∧ n < 2 ^ 31 else n < 2 ^ 32
+    if narrow then cast else "unchecked(" ++ cast ++ ")"
   | other => "(" ++ other ++ ")" ++ literal
 
 /-- A literal with the type's own suffix or cast. -/
-@[expose] def typed (e : Edition) (t : IntType) (literal : String) : String :=
+@[expose] def typed (e : Edition) (t : IntType) (n : Int) (literal : String) : String :=
   match e with
   | .java =>
     match t.name with
@@ -169,13 +175,14 @@ they aren't keywords C#'s grammar reads a cast by, so `(nint)-5` reads as a subt
     | _ => literal
   | .rust => literal ++ "_" ++ t.name
   | .swift => if t.name == "Int" then literal else literal ++ " as " ++ t.name
-  | .csharp => csharpTyped t literal
+  | .csharp => csharpTyped t n literal
 
 /-- The form as the pin line writes it: a bound's name alone, the rest typed. -/
 @[expose] def Form.pin (e : Edition) (t : IntType) : Form → String
   | f@(.atMax _) => f.shown e t
   | f@(.atMin _) => f.shown e t
-  | f => typed e t (f.shown e t)
+  | f@(.decimal n) => typed e t n (f.shown e t)
+  | f@(.hex n) => typed e t n (f.shown e t)
 
 @[expose] def shown (e : Edition) (t : IntType) (n : Int) : String := (form t n).shown e t
 @[expose] def pin (e : Edition) (t : IntType) (n : Int) : String := (form t n).pin e t
