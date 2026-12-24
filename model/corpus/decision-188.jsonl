@@ -58,3 +58,17 @@
 {"edition":"csharp","type":"nint","value":"-2147483648","shown":"-0x8000_0000","pin":"(nint)(-0x8000_0000)"}
 {"edition":"csharp","type":"nint","value":"-2147483649","shown":"-0x8000_0001","pin":"unchecked((nint)(-0x8000_0001))"}
 {"edition":"csharp","type":"nuint","value":"4294967295","shown":"0xFFFF_FFFF","pin":"(nuint)0xFFFF_FFFF"}
+{"edition":"csharp","type":"Int128","value":"170141183460469231731687303715884105727","shown":"Int128.MaxValue","pin":"Int128.MaxValue"}
+{"edition":"csharp","type":"Int128","value":"170141183460469231731687303715884105628","shown":"Int128.MaxValue - 99","pin":"Int128.MaxValue - 99"}
+{"edition":"csharp","type":"Int128","value":"170141183460469231731687303715884105627","shown":"170141183460469231731687303715884105627","pin":"Int128.Parse(\"170141183460469231731687303715884105627\")"}
+{"edition":"csharp","type":"Int128","value":"-170141183460469231731687303715884105728","shown":"Int128.MinValue","pin":"Int128.MinValue"}
+{"edition":"csharp","type":"Int128","value":"-170141183460469231731687303715884105727","shown":"Int128.MinValue + 1","pin":"Int128.MinValue + 1"}
+{"edition":"csharp","type":"Int128","value":"18446744073709551616","shown":"0x1_0000_0000_0000_0000","pin":"Int128.Parse(\"18446744073709551616\")"}
+{"edition":"csharp","type":"Int128","value":"-18446744073709551616","shown":"-0x1_0000_0000_0000_0000","pin":"Int128.Parse(\"-18446744073709551616\")"}
+{"edition":"csharp","type":"Int128","value":"-5","shown":"-5","pin":"Int128.Parse(\"-5\")"}
+{"edition":"csharp","type":"UInt128","value":"340282366920938463463374607431768211455","shown":"UInt128.MaxValue","pin":"UInt128.MaxValue"}
+{"edition":"csharp","type":"UInt128","value":"340282366920938463463374607431768211356","shown":"UInt128.MaxValue - 99","pin":"UInt128.MaxValue - 99"}
+{"edition":"csharp","type":"UInt128","value":"340282366920938463463374607431768211355","shown":"340282366920938463463374607431768211355","pin":"UInt128.Parse(\"340282366920938463463374607431768211355\")"}
+{"edition":"csharp","type":"UInt128","value":"18446744073709551617","shown":"0x1_0000_0000_0000_0001","pin":"UInt128.Parse(\"18446744073709551617\")"}
+{"edition":"csharp","type":"UInt128","value":"18446744073709551615","shown":"0xFFFF_FFFF_FFFF_FFFF","pin":"UInt128.Parse(\"18446744073709551615\")"}
+{"edition":"csharp","type":"UInt128","value":"7","shown":"7","pin":"UInt128.Parse(\"7\")"}

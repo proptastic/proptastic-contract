@@ -48,7 +48,7 @@ structure IntType where
 
 /-- The types each edition writes. `isize`, `usize`, Swift's `Int` and `UInt`, and C#'s `nint`
 and `nuint` are 64 bits here, as on every platform CI runs. C# has no 128-bit literal, so its
-`Int128` and `UInt128` are left out until their pin is decided. -/
+`Int128` and `UInt128` are pinned by parsing their decimal digits. -/
 @[expose] def types : Edition → List IntType
   | .java =>
     [⟨"byte", 8, true⟩, ⟨"short", 16, true⟩, ⟨"int", 32, true⟩, ⟨"long", 64, true⟩]
@@ -64,9 +64,9 @@ and `nuint` are 64 bits here, as on every platform CI runs. C# has no 128-bit li
      ⟨"UInt128", 128, false⟩, ⟨"UInt", 64, false⟩]
   | .csharp =>
     [⟨"sbyte", 8, true⟩, ⟨"short", 16, true⟩, ⟨"int", 32, true⟩, ⟨"long", 64, true⟩,
-     ⟨"nint", 64, true⟩,
+     ⟨"Int128", 128, true⟩, ⟨"nint", 64, true⟩,
      ⟨"byte", 8, false⟩, ⟨"ushort", 16, false⟩, ⟨"uint", 32, false⟩, ⟨"ulong", 64, false⟩,
-     ⟨"nuint", 64, false⟩]
+     ⟨"UInt128", 128, false⟩, ⟨"nuint", 64, false⟩]
 
 /-- Which form a value takes. A bound form carries which bound and the distance from it. -/
 inductive Form where
@@ -149,13 +149,16 @@ cast, `(byte)127`. A cast to `nint` or `nuint` needs a negative literal in brack
 they aren't keywords C#'s grammar reads a cast by, so `(nint)-5` reads as a subtraction. And a
 constant cast to `nint` past `int`'s range, or to `nuint` past `uint`'s, warns that it may overflow
 on a 32-bit runtime (CS8778), which a build with warnings as errors refuses: those `n` are cast
-inside `unchecked(…)`, `unchecked((nuint)0x1_0000_0000)`, and the rest keep the short form. -/
+inside `unchecked(…)`, `unchecked((nuint)0x1_0000_0000)`, and the rest keep the short form.
+`Int128` and `UInt128` have no literal, so `n` is parsed from its decimal digits whatever form it's
+shown in, `Int128.Parse("-131072")`: `Parse` takes neither `0x` nor `_`. -/
 @[expose] def csharpTyped (t : IntType) (n : Int) (literal : String) : String :=
   match t.name with
   | "int" => literal
   | "long" => literal ++ "L"
   | "uint" => literal ++ "U"
   | "ulong" => literal ++ "UL"
+  | "Int128" | "UInt128" => t.name ++ ".Parse(\"" ++ toString n ++ "\")"
   | "nint" | "nuint" =>
     let cast :=
       if literal.startsWith "-" then "(" ++ t.name ++ ")(" ++ literal ++ ")"
